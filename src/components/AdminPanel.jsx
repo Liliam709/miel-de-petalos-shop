@@ -1075,22 +1075,22 @@ export default function AdminPanel({
         {/* TAB: BUILDER CONFIG */}
         {activeTab === 'builder' && (
           <form onSubmit={handleSaveBuilder} className="space-y-6">
-            <div className="bg-white rounded-3xl p-6 border border-[#EFE2D5] space-y-5">
-              <div className="flex items-center justify-between">
+            <div className="bg-white rounded-3xl p-6 border border-[#EFE2D5] space-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <h2 className="font-serif-display text-2xl font-bold text-[#4E3427]">
-                    Precios del Estudio "Arma tu Ramo"
+                  <h2 className="font-serif-display text-2xl sm:text-3xl font-bold text-[#4E3427]">
+                    Configuración del Estudio "Arma tu Ramo"
                   </h2>
                   <p className="text-xs text-[#8D6E5D]">
-                    Modifica el costo por cada flor de limpiapipas, armado base y extras.
+                    Edita nombres, precios, descripciones o agrega nuevas flores y extras mágicos.
                   </p>
                 </div>
                 <button
                   type="submit"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#5C3D2E] hover:bg-[#432B20] text-white text-xs font-bold cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full bg-[#5C3D2E] hover:bg-[#432B20] text-white text-xs sm:text-sm font-bold shadow-sm cursor-pointer shrink-0"
                 >
                   <Check className="w-4 h-4" />
-                  Guardar Precios
+                  Guardar Cambios
                 </button>
               </div>
 
@@ -1109,66 +1109,225 @@ export default function AdminPanel({
                       baseWrapPrice: Number(e.target.value),
                     })
                   }
-                  className="w-full px-3.5 py-2 rounded-xl border border-[#E5D3C2] text-sm"
+                  className="w-full px-3.5 py-2 rounded-xl border border-[#E5D3C2] text-sm font-semibold"
                 />
               </div>
 
-              <div>
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[#8C6239] mb-3">
-                  Precio unitario por flor
-                </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {/* FLOWERS EDITOR (Edit name, emoji, description, visual shape, price + Add/Delete) */}
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#8C6239]">
+                    Flores disponibles ({builderDraft.flowers.length})
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const newFlower = {
+                        id: `flor-${Date.now()}`,
+                        name: 'Nueva Flor Artesanal',
+                        price: 8,
+                        emoji: '🌸',
+                        shape: 'margarita',
+                        defaultColor: '#F3B0BC',
+                        description: 'Hecha a mano pétalo a pétalo con limpiapipas.',
+                      };
+                      setBuilderDraft({
+                        ...builderDraft,
+                        flowers: [...builderDraft.flowers, newFlower],
+                      });
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#FCE8E9] hover:bg-[#F5D3D6] text-[#8C4A47] text-xs font-bold cursor-pointer transition"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    Agregar Flor
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                   {builderDraft.flowers.map((f, idx) => (
                     <div
                       key={f.id}
-                      className="p-3.5 rounded-2xl border border-[#EFE2D5] bg-[#FFFCF9] flex items-center justify-between gap-3"
+                      className="p-4 rounded-2xl border border-[#EFE2D5] bg-[#FFFCF9] space-y-2.5"
                     >
-                      <span className="text-sm font-semibold text-[#4E3427]">
-                        {f.emoji} {f.name}
-                      </span>
-                      <input
-                        type="number"
-                        min="0"
-                        step="0.5"
-                        value={f.price}
-                        onChange={(e) => {
-                          const updated = [...builderDraft.flowers];
-                          updated[idx] = { ...f, price: Number(e.target.value) };
-                          setBuilderDraft({ ...builderDraft, flowers: updated });
-                        }}
-                        className="w-20 px-2.5 py-1.5 rounded-lg border border-[#E5D3C2] bg-white text-sm font-bold text-right"
-                      />
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="text"
+                          value={f.emoji || '🌸'}
+                          onChange={(e) => {
+                            const updated = [...builderDraft.flowers];
+                            updated[idx] = { ...f, emoji: e.target.value };
+                            setBuilderDraft({ ...builderDraft, flowers: updated });
+                          }}
+                          maxLength={4}
+                          title="Emoji"
+                          className="w-11 px-2 py-1.5 rounded-lg border border-[#E5D3C2] bg-white text-center text-base shrink-0"
+                        />
+                        <input
+                          type="text"
+                          value={f.name}
+                          onChange={(e) => {
+                            const updated = [...builderDraft.flowers];
+                            updated[idx] = { ...f, name: e.target.value };
+                            setBuilderDraft({ ...builderDraft, flowers: updated });
+                          }}
+                          placeholder="Nombre de la flor"
+                          className="flex-1 min-w-0 px-3 py-1.5 rounded-lg border border-[#E5D3C2] bg-white text-sm font-semibold text-[#4E3427]"
+                        />
+                        <div className="flex items-center gap-1 shrink-0">
+                          <span className="text-xs font-bold text-[#8C6239]">
+                            {settings.currencySymbol}
+                          </span>
+                          <input
+                            type="number"
+                            min="0"
+                            step="0.5"
+                            value={f.price}
+                            onChange={(e) => {
+                              const updated = [...builderDraft.flowers];
+                              updated[idx] = { ...f, price: Number(e.target.value) };
+                              setBuilderDraft({ ...builderDraft, flowers: updated });
+                            }}
+                            className="w-18 px-2 py-1.5 rounded-lg border border-[#E5D3C2] bg-white text-sm font-bold text-right"
+                          />
+                        </div>
+                        <button
+                          type="button"
+                          disabled={builderDraft.flowers.length <= 1}
+                          onClick={() => {
+                            setBuilderDraft({
+                              ...builderDraft,
+                              flowers: builderDraft.flowers.filter((_, i) => i !== idx),
+                            });
+                          }}
+                          className="p-1.5 rounded-lg text-[#C94C4C] hover:bg-[#FDECEC] disabled:opacity-30 cursor-pointer shrink-0"
+                          title="Eliminar flor"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <input
+                          type="text"
+                          value={f.description || ''}
+                          onChange={(e) => {
+                            const updated = [...builderDraft.flowers];
+                            updated[idx] = { ...f, description: e.target.value };
+                            setBuilderDraft({ ...builderDraft, flowers: updated });
+                          }}
+                          placeholder="Descripción corta"
+                          className="sm:col-span-2 px-3 py-1.5 rounded-lg border border-[#EFE2D5] bg-white text-xs text-[#6E4F3D]"
+                        />
+                        <select
+                          value={f.shape || f.id}
+                          onChange={(e) => {
+                            const updated = [...builderDraft.flowers];
+                            updated[idx] = { ...f, shape: e.target.value };
+                            setBuilderDraft({ ...builderDraft, flowers: updated });
+                          }}
+                          title="Forma en la vista previa"
+                          className="px-2.5 py-1.5 rounded-lg border border-[#EFE2D5] bg-white text-xs text-[#6E4F3D]"
+                        >
+                          <option value="tulipan">Forma: Tulipán</option>
+                          <option value="margarita">Forma: Margarita</option>
+                          <option value="girasol">Forma: Girasol</option>
+                          <option value="rosa">Forma: Rosa</option>
+                          <option value="lavanda">Forma: Lavanda</option>
+                          <option value="lirio">Forma: Lirio</option>
+                        </select>
+                      </div>
                     </div>
                   ))}
                 </div>
               </div>
 
-              <div>
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[#8C6239] mb-3">
-                  Precio de extras mágicos
-                </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {/* EXTRAS EDITOR (Edit name & price + Add/Delete) */}
+              <div className="space-y-3 pt-2 border-t border-[#F4E9DE]">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#8C6239]">
+                    Extras mágicos ({builderDraft.extras.length})
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const newExtra = {
+                        id: `extra-${Date.now()}`,
+                        name: 'Nuevo Extra Especial',
+                        price: 6,
+                        icon: 'sparkles',
+                      };
+                      setBuilderDraft({
+                        ...builderDraft,
+                        extras: [...builderDraft.extras, newExtra],
+                      });
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#FCE8E9] hover:bg-[#F5D3D6] text-[#8C4A47] text-xs font-bold cursor-pointer transition"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    Agregar Extra
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {builderDraft.extras.map((ex, idx) => (
                     <div
                       key={ex.id}
-                      className="p-3.5 rounded-2xl border border-[#EFE2D5] bg-[#FFFCF9] flex items-center justify-between gap-3"
+                      className="p-3.5 rounded-2xl border border-[#EFE2D5] bg-[#FFFCF9] flex items-center gap-2"
                     >
-                      <span className="text-sm font-semibold text-[#4E3427]">{ex.name}</span>
                       <input
-                        type="number"
-                        min="0"
-                        step="0.5"
-                        value={ex.price}
+                        type="text"
+                        value={ex.name}
                         onChange={(e) => {
                           const updated = [...builderDraft.extras];
-                          updated[idx] = { ...ex, price: Number(e.target.value) };
+                          updated[idx] = { ...ex, name: e.target.value };
                           setBuilderDraft({ ...builderDraft, extras: updated });
                         }}
-                        className="w-20 px-2.5 py-1.5 rounded-lg border border-[#E5D3C2] bg-white text-sm font-bold text-right"
+                        placeholder="Nombre del extra"
+                        className="flex-1 min-w-0 px-3 py-1.5 rounded-lg border border-[#E5D3C2] bg-white text-sm font-semibold text-[#4E3427]"
                       />
+                      <div className="flex items-center gap-1 shrink-0">
+                        <span className="text-xs font-bold text-[#8C6239]">
+                          {settings.currencySymbol}
+                        </span>
+                        <input
+                          type="number"
+                          min="0"
+                          step="0.5"
+                          value={ex.price}
+                          onChange={(e) => {
+                            const updated = [...builderDraft.extras];
+                            updated[idx] = { ...ex, price: Number(e.target.value) };
+                            setBuilderDraft({ ...builderDraft, extras: updated });
+                          }}
+                          className="w-18 px-2 py-1.5 rounded-lg border border-[#E5D3C2] bg-white text-sm font-bold text-right"
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setBuilderDraft({
+                            ...builderDraft,
+                            extras: builderDraft.extras.filter((_, i) => i !== idx),
+                          });
+                        }}
+                        className="p-1.5 rounded-lg text-[#C94C4C] hover:bg-[#FDECEC] cursor-pointer shrink-0"
+                        title="Eliminar extra"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
                     </div>
                   ))}
                 </div>
+              </div>
+
+              <div className="pt-2 flex justify-end border-t border-[#F4E9DE]">
+                <button
+                  type="submit"
+                  className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-[#5C3D2E] hover:bg-[#432B20] text-white font-bold text-sm shadow-md cursor-pointer"
+                >
+                  <Check className="w-4 h-4" />
+                  Guardar Cambios de Arma tu Ramo
+                </button>
               </div>
             </div>
           </form>

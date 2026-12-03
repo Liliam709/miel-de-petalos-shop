@@ -262,41 +262,45 @@ export default function BouquetBuilder({ builderConfig, settings, onAddToCart })
   };
 
   const applyPreset = (presetType) => {
+    const pickFlower = (preferredId, fallbackIdx = 0) =>
+      flowerMap[preferredId]?.id || flowers[fallbackIdx % flowers.length]?.id || preferredId;
+    const pickExtras = (ids) => ids.filter((id) => extras.some((e) => e.id === id));
+
     if (presetType === 'romantico') {
       setSelectedFlowers([
-        { uid: 'p1', flowerId: 'tulipan', colorHex: '#F3B0BC', colorName: 'Rosa Pastel' },
-        { uid: 'p2', flowerId: 'rosa', colorHex: '#C95A6B', colorName: 'Rojo Cereza' },
-        { uid: 'p3', flowerId: 'tulipan', colorHex: '#F3B0BC', colorName: 'Rosa Pastel' },
-        { uid: 'p4', flowerId: 'margarita', colorHex: '#FFF7EB', colorName: 'Crema Marfil' },
-        { uid: 'p5', flowerId: 'rosa', colorHex: '#F3B0BC', colorName: 'Rosa Pastel' },
-        { uid: 'p6', flowerId: 'margarita', colorHex: '#FFF7EB', colorName: 'Crema Marfil' },
+        { uid: 'p1', flowerId: pickFlower('tulipan', 0), colorHex: '#F3B0BC', colorName: 'Rosa Pastel' },
+        { uid: 'p2', flowerId: pickFlower('rosa', 1), colorHex: '#C95A6B', colorName: 'Rojo Cereza' },
+        { uid: 'p3', flowerId: pickFlower('tulipan', 0), colorHex: '#F3B0BC', colorName: 'Rosa Pastel' },
+        { uid: 'p4', flowerId: pickFlower('margarita', 2), colorHex: '#FFF7EB', colorName: 'Crema Marfil' },
+        { uid: 'p5', flowerId: pickFlower('rosa', 1), colorHex: '#F3B0BC', colorName: 'Rosa Pastel' },
+        { uid: 'p6', flowerId: pickFlower('margarita', 2), colorHex: '#FFF7EB', colorName: 'Crema Marfil' },
       ]);
       setSelectedWrap(wraps[1] || wraps[0]);
       setSelectedRibbon(ribbons[0]);
-      setSelectedExtras(['led', 'tarjeta']);
+      setSelectedExtras(pickExtras(['led', 'tarjeta']));
     } else if (presetType === 'soleado') {
       setSelectedFlowers([
-        { uid: 's1', flowerId: 'girasol', colorHex: '#F4C95D', colorName: 'Amarillo Miel' },
-        { uid: 's2', flowerId: 'margarita', colorHex: '#FFF7EB', colorName: 'Crema Marfil' },
-        { uid: 's3', flowerId: 'margarita', colorHex: '#FFF7EB', colorName: 'Crema Marfil' },
-        { uid: 's4', flowerId: 'tulipan', colorHex: '#F7BE9F', colorName: 'Durazno' },
-        { uid: 's5', flowerId: 'tulipan', colorHex: '#F4C95D', colorName: 'Amarillo Miel' },
+        { uid: 's1', flowerId: pickFlower('girasol', 0), colorHex: '#F4C95D', colorName: 'Amarillo Miel' },
+        { uid: 's2', flowerId: pickFlower('margarita', 1), colorHex: '#FFF7EB', colorName: 'Crema Marfil' },
+        { uid: 's3', flowerId: pickFlower('margarita', 1), colorHex: '#FFF7EB', colorName: 'Crema Marfil' },
+        { uid: 's4', flowerId: pickFlower('tulipan', 2), colorHex: '#F7BE9F', colorName: 'Durazno' },
+        { uid: 's5', flowerId: pickFlower('tulipan', 2), colorHex: '#F4C95D', colorName: 'Amarillo Miel' },
       ]);
       setSelectedWrap(wraps[2] || wraps[0]);
       setSelectedRibbon(ribbons[1] || ribbons[0]);
-      setSelectedExtras(['mariposa']);
+      setSelectedExtras(pickExtras(['mariposa']));
     } else if (presetType === 'lavanda') {
       setSelectedFlowers([
-        { uid: 'l1', flowerId: 'lavanda', colorHex: '#C7B1E6', colorName: 'Lila Suave' },
-        { uid: 'l2', flowerId: 'tulipan', colorHex: '#C7B1E6', colorName: 'Lila Suave' },
-        { uid: 'l3', flowerId: 'lirio', colorHex: '#FFF7EB', colorName: 'Crema Marfil' },
-        { uid: 'l4', flowerId: 'lavanda', colorHex: '#C7B1E6', colorName: 'Lila Suave' },
-        { uid: 'l5', flowerId: 'tulipan', colorHex: '#F3B0BC', colorName: 'Rosa Pastel' },
-        { uid: 'l6', flowerId: 'margarita', colorHex: '#FFF7EB', colorName: 'Crema Marfil' },
+        { uid: 'l1', flowerId: pickFlower('lavanda', 0), colorHex: '#C7B1E6', colorName: 'Lila Suave' },
+        { uid: 'l2', flowerId: pickFlower('tulipan', 1), colorHex: '#C7B1E6', colorName: 'Lila Suave' },
+        { uid: 'l3', flowerId: pickFlower('lirio', 2), colorHex: '#FFF7EB', colorName: 'Crema Marfil' },
+        { uid: 'l4', flowerId: pickFlower('lavanda', 0), colorHex: '#C7B1E6', colorName: 'Lila Suave' },
+        { uid: 'l5', flowerId: pickFlower('tulipan', 1), colorHex: '#F3B0BC', colorName: 'Rosa Pastel' },
+        { uid: 'l6', flowerId: pickFlower('margarita', 2), colorHex: '#FFF7EB', colorName: 'Crema Marfil' },
       ]);
       setSelectedWrap(wraps[3] || wraps[0]);
       setSelectedRibbon(ribbons[3] || ribbons[0]);
-      setSelectedExtras(['led', 'aroma']);
+      setSelectedExtras(pickExtras(['led', 'aroma']));
     }
   };
 
@@ -460,10 +464,12 @@ export default function BouquetBuilder({ builderConfig, settings, onAddToCart })
                   {/* Flowers */}
                   {selectedFlowers.map((item, idx) => {
                     const slot = flowerSlots[idx % flowerSlots.length];
+                    const flowerMeta = flowerMap[item.flowerId];
+                    const visualType = flowerMeta?.shape || item.flowerId;
                     return (
                       <ChenilleFlowerSVG
                         key={item.uid}
-                        type={item.flowerId}
+                        type={visualType}
                         color={item.colorHex}
                         x={slot.x}
                         y={slot.y}
