@@ -41,15 +41,36 @@ export function getRedisConfig() {
     }
   }
 
-  return { url, token, configured: Boolean(url && token) };
+  return { url: url.replace(/\/+$/, ''), token, configured: Boolean(url && token) };
+}
+
+function unwrapJsonValue(raw) {
+  let value = raw;
+  let attempts = 0;
+  while (typeof value === 'string' && attempts < 4) {
+    attempts += 1;
+    try {
+      const parsed = JSON.parse(value);
+      if (parsed === value) break;
+      value = parsed;
+    } catch {
+      break;
+    }
+  }
+  return value && typeof value === 'object' && !Array.isArray(value) ? value : null;
 }
 
 export async function readCloudStore() {
   const { url, token, configured } = getRedisConfig();
   if (!configured) return { configured: false, data: null };
 
-  const res = await fetch(`${url}/get/${encodeURIComponent(STORE_KEY)}`, {
-    headers: { Authorization: `Bearer ${token}` },
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(['GET', STORE_KEY]),
   });
   if (!res.ok) {
     throw new Error(`Redis GET failed (${res.status})`);
@@ -58,8 +79,7 @@ export async function readCloudStore() {
   if (!payload || payload.result == null) {
     return { configured: true, data: null };
   }
-  const data =
-    typeof payload.result === 'string' ? JSON.parse(payload.result) : payload.result;
+  const data = unwrapJsonValue(payload.result);
   return { configured: true, data };
 }
 
@@ -67,13 +87,13 @@ export async function writeCloudStore(data) {
   const { url, token, configured } = getRedisConfig();
   if (!configured) return { configured: false };
 
-  const res = await fetch(`${url}/set/${encodeURIComponent(STORE_KEY)}`, {
+  const res = await fetch(url, {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${token}`,
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify(JSON.stringify(data)),
+    body: JSON.stringify(['SET', STORE_KEY, JSON.stringify(data)]),
   });
   if (!res.ok) {
     throw new Error(`Redis SET failed (${res.status})`);
@@ -82,7 +102,7 @@ export async function writeCloudStore(data) {
 }
 
 export function sanitizeForPublic(data) {
-  if (!data) return null;
+  if (!data || typeof data !== 'object') return null;
   const { adminPassword, ...safeSettings } = data.settings || {};
   return {
     settings: safeSettings,
