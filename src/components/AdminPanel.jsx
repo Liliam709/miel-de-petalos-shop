@@ -382,13 +382,6 @@ export default function AdminPanel({
                   autoFocus
                 />
               </div>
-              <p className="text-[11px] text-[#9C7C6B] mt-2">
-                Clave inicial:{' '}
-                <code className="px-1.5 py-0.5 rounded bg-[#F7ECE0] font-bold text-[#5C3D2E]">
-                  miel2026
-                </code>{' '}
-                (puedes cambiarla adentro en Configuración).
-              </p>
             </div>
 
             {authError && (
