@@ -1,12 +1,12 @@
 import React from 'react';
 import { Sparkles, ArrowRight, MessageCircle, Heart, Infinity as InfinityIcon, HandHeart } from 'lucide-react';
-import { buildWhatsAppUrl } from '../utils/whatsapp';
+import { buildWhatsAppUrl, buildGeneralWhatsAppMessage } from '../utils/whatsapp';
 
 export default function Hero({ settings }) {
   const waUrl = buildWhatsAppUrl(
     settings.whatsappCountryCode,
     settings.whatsappNumber,
-    `🌸 ¡Hola ${settings.storeName}! Quisiera información para hacer un pedido de flores de limpiapipas ✨`
+    buildGeneralWhatsAppMessage(settings)
   );
 
   return (

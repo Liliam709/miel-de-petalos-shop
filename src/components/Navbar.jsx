@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ShoppingBag, Sparkles, Menu, X, MessageCircle } from 'lucide-react';
-import { buildWhatsAppUrl } from '../utils/whatsapp';
+import { buildWhatsAppUrl, buildGeneralWhatsAppMessage } from '../utils/whatsapp';
 
 export default function Navbar({ settings, cartCount, onOpenCart }) {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -8,7 +8,7 @@ export default function Navbar({ settings, cartCount, onOpenCart }) {
   const directWaUrl = buildWhatsAppUrl(
     settings.whatsappCountryCode,
     settings.whatsappNumber,
-    `🌸 ¡Hola ${settings.storeName}! Vengo desde tu página web y quisiera consultar sobre sus flores de limpiapipas ✨`
+    buildGeneralWhatsAppMessage(settings)
   );
 
   return (
@@ -62,12 +62,6 @@ export default function Navbar({ settings, cartCount, onOpenCart }) {
               className="whitespace-nowrap hover:text-[#C48B82] transition-colors"
             >
               Arte en Limpiapipas
-            </a>
-            <a
-              href="#contacto"
-              className="whitespace-nowrap hover:text-[#C48B82] transition-colors"
-            >
-              Pedidos
             </a>
           </div>
 

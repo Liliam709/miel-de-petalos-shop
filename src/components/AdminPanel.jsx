@@ -25,7 +25,12 @@ import {
   Link as LinkIcon,
   LogOut,
 } from 'lucide-react';
-import { formatPrice, buildWhatsAppUrl, cleanWhatsAppPhone } from '../utils/whatsapp';
+import {
+  formatPrice,
+  buildWhatsAppUrl,
+  cleanWhatsAppPhone,
+  buildWhatsAppBusinessWelcomeTemplate,
+} from '../utils/whatsapp';
 import {
   compressImageFile,
   fetchAdminStoreData,
@@ -507,14 +512,6 @@ export default function AdminPanel({
             </p>
           </div>
           <div className="flex items-center gap-2.5">
-            <a
-              href="/images/logo-hd.png"
-              download="Miel-de-Petalos-Logo-HD.png"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#FCE8E9] hover:bg-[#F6D5D7] text-[#8C4A47] text-xs font-bold transition"
-            >
-              <Download className="w-4 h-4" />
-              Descargar Logo HD
-            </a>
             <button
               onClick={onBackToStore}
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#5C3D2E] hover:bg-[#432B20] text-white text-xs font-bold transition cursor-pointer"
@@ -524,16 +521,6 @@ export default function AdminPanel({
             </button>
           </div>
         </div>
-
-        {/* Cloud DB info banner if deployed on Vercel without Redis yet */}
-        {!cloudConnected && (
-          <div className="mb-5 rounded-2xl bg-[#EEF5FF] border border-[#C7DCFA] p-4 flex items-start gap-3">
-            <CloudOff className="w-5 h-5 text-[#2F66B0] shrink-0 mt-0.5" />
-            <div className="text-xs sm:text-sm text-[#244B80]">
-              <strong>Nota para publicar en Vercel:</strong> Para que los cambios que hagas aquí se muestren automáticamente en el celular de todos tus clientes, entra a tu proyecto en <strong>Vercel → Storage → Create Database → Upstash Redis (Gratis)</strong> y vuelve a desplegar. ¡Listo, sin cambiar código!
-            </div>
-          </div>
-        )}
 
         {/* Warning banner if WhatsApp is still placeholder */}
         {!settings.whatsappConfigured && (
@@ -678,13 +665,6 @@ export default function AdminPanel({
                     <Download className="w-4 h-4" />
                     Descargar Logo HD (.PNG)
                   </a>
-                  <button
-                    onClick={() => setActiveTab('products')}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#F7ECE0] hover:bg-[#EFE0D0] text-[#5C3D2E] text-xs font-bold cursor-pointer"
-                  >
-                    <Plus className="w-4 h-4" />
-                    Agregar nuevo producto
-                  </button>
                 </div>
               </div>
             </div>
@@ -1278,6 +1258,190 @@ export default function AdminPanel({
                   <ExternalLink className="w-3.5 h-3.5" />
                   Probar conexión a mi WhatsApp
                 </a>
+              </div>
+            </div>
+
+            {/* Custom WhatsApp & Post-Order Celebration Messages Editor */}
+            <div className="bg-white rounded-3xl p-6 border border-[#F2D5D8] shadow-sm space-y-5">
+              <div>
+                <span className="inline-block px-3 py-1 rounded-full bg-[#FCE8E9] text-[#A2635D] text-[11px] font-bold uppercase tracking-wider mb-1.5">
+                  ✨ Mensajes Personalizados
+                </span>
+                <h3 className="font-serif-display text-2xl font-bold text-[#4E3427]">
+                  Personaliza los mensajes de WhatsApp y después de pedir
+                </h3>
+                <p className="text-xs text-[#7A5B4B] mt-0.5">
+                  Dale tu toque cálido y único a los mensajes que llegan a tu WhatsApp y a la tarjetita bonita que ve tu cliente al confirmar su pedido.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                <div className="space-y-3.5">
+                  <div>
+                    <label className="text-xs font-bold text-[#6E4F3D] block mb-1">
+                      Mensaje cuando tocan el botón general de WhatsApp
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={settingsDraft.whatsappGreeting || ''}
+                      onChange={(e) =>
+                        setSettingsDraft({
+                          ...settingsDraft,
+                          whatsappGreeting: e.target.value,
+                        })
+                      }
+                      className="w-full px-3.5 py-2 rounded-xl border border-[#E5D3C2] bg-[#FFFCF9] text-sm"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-bold text-[#6E4F3D] block mb-1">
+                      Saludo inicial de los pedidos por WhatsApp
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={settingsDraft.whatsappOrderIntro || ''}
+                      onChange={(e) =>
+                        setSettingsDraft({
+                          ...settingsDraft,
+                          whatsappOrderIntro: e.target.value,
+                        })
+                      }
+                      className="w-full px-3.5 py-2 rounded-xl border border-[#E5D3C2] bg-[#FFFCF9] text-sm"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-bold text-[#6E4F3D] block mb-1">
+                      Despedida final de los pedidos por WhatsApp
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={settingsDraft.whatsappOrderOutro || ''}
+                      onChange={(e) =>
+                        setSettingsDraft({
+                          ...settingsDraft,
+                          whatsappOrderOutro: e.target.value,
+                        })
+                      }
+                      className="w-full px-3.5 py-2 rounded-xl border border-[#E5D3C2] bg-[#FFFCF9] text-sm"
+                    />
+                  </div>
+                </div>
+
+                {/* Post-order celebration card editor + live preview */}
+                <div className="space-y-3.5">
+                  <div>
+                    <label className="text-xs font-bold text-[#6E4F3D] block mb-1">
+                      Etiqueta superior después de pedir
+                    </label>
+                    <input
+                      type="text"
+                      value={settingsDraft.orderSuccessBadge || ''}
+                      onChange={(e) =>
+                        setSettingsDraft({
+                          ...settingsDraft,
+                          orderSuccessBadge: e.target.value,
+                        })
+                      }
+                      className="w-full px-3.5 py-2 rounded-xl border border-[#E5D3C2] bg-[#FFFCF9] text-sm"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-bold text-[#6E4F3D] block mb-1">
+                      Título bonito post-pedido (usa <code>{'{nombre}'}</code> para el nombre del cliente)
+                    </label>
+                    <input
+                      type="text"
+                      value={settingsDraft.orderSuccessTitle || ''}
+                      onChange={(e) =>
+                        setSettingsDraft({
+                          ...settingsDraft,
+                          orderSuccessTitle: e.target.value,
+                        })
+                      }
+                      className="w-full px-3.5 py-2 rounded-xl border border-[#E5D3C2] bg-[#FFFCF9] text-sm"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-bold text-[#6E4F3D] block mb-1">
+                      Mensaje cariñoso que ve el cliente después de pedir
+                    </label>
+                    <textarea
+                      rows={3}
+                      value={settingsDraft.orderSuccessMessage || ''}
+                      onChange={(e) =>
+                        setSettingsDraft({
+                          ...settingsDraft,
+                          orderSuccessMessage: e.target.value,
+                        })
+                      }
+                      className="w-full px-3.5 py-2 rounded-xl border border-[#E5D3C2] bg-[#FFFCF9] text-sm"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Mini Live Preview of the Post-Order Card */}
+              <div className="rounded-2xl bg-gradient-to-r from-[#FFF4F5] via-[#FFF9F3] to-[#FDF0E4] border border-[#F2D5D8] p-4 flex flex-col sm:flex-row items-center gap-4">
+                <img
+                  src="/images/logo-hd.png"
+                  alt="Preview"
+                  className="w-14 h-14 rounded-full object-cover ring-2 ring-white shadow-sm shrink-0"
+                />
+                <div className="text-center sm:text-left">
+                  <span className="inline-block px-2.5 py-0.5 rounded-full bg-white text-[10px] font-bold text-[#B4656B]">
+                    {settingsDraft.orderSuccessBadge || '✨ ¡Pedido recibido con mucho cariño! ✨'}
+                  </span>
+                  <p className="font-serif-display text-xl font-bold text-[#4E3427] mt-0.5">
+                    {(
+                      settingsDraft.orderSuccessTitle ||
+                      '¡Gracias por elegir flores eternas, {nombre}! 🌷💕'
+                    ).replace(/\{nombre\}/gi, 'Valeria')}
+                  </p>
+                  <p className="text-xs text-[#6D4F3E] mt-0.5">
+                    {settingsDraft.orderSuccessMessage}
+                  </p>
+                </div>
+              </div>
+
+              {/* Ready-to-copy WhatsApp Business Welcome Message with Catalog Links */}
+              <div className="rounded-2xl bg-[#F2FBF4] border border-[#CBEAD2] p-4 space-y-2.5">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-[#1D7A41]">
+                      📲 Plantilla lista para tu Mensaje de Bienvenida en WhatsApp Business
+                    </h4>
+                    <p className="text-xs text-[#4C6D55]">
+                      Pégala en WhatsApp Business → Herramientas → Mensaje de bienvenida para enviar a tus clientes directo al catálogo y a Arma tu Ramo.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      copyLink(
+                        buildWhatsAppBusinessWelcomeTemplate(
+                          storeUrl,
+                          settingsDraft.storeName
+                        ),
+                        'wa-welcome'
+                      )
+                    }
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#25D366] hover:bg-[#1EB858] text-white text-xs font-bold shrink-0 cursor-pointer"
+                  >
+                    {copiedUrl === 'wa-welcome' ? (
+                      <Check className="w-3.5 h-3.5" />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5" />
+                    )}
+                    {copiedUrl === 'wa-welcome' ? '¡Plantilla copiada!' : 'Copiar plantilla'}
+                  </button>
+                </div>
+                <pre className="text-xs bg-white/90 border border-[#D8EEDF] rounded-xl p-3 text-[#3E5544] whitespace-pre-wrap font-sans leading-relaxed">
+                  {buildWhatsAppBusinessWelcomeTemplate(storeUrl, settingsDraft.storeName)}
+                </pre>
               </div>
             </div>
 

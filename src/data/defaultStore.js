@@ -14,10 +14,20 @@ export const DEFAULT_STORE_DATA = {
     freeDeliveryThreshold: 120,
     instagramHandle: '@mieldepetalos.shop',
     tiktokHandle: '@mieldepetalos.shop',
-    cityLocation: 'Envíos locales y nacionales',
+    cityLocation: 'Tienda 100% online • Pedidos por WhatsApp',
     workingHours: 'Lun - Sáb: 9:00 AM - 8:00 PM',
-    paymentMethods: ['Yape / Plin', 'Transferencia bancaria', 'Efectivo contra entrega'],
+    paymentMethods: ['Yape / Plin', 'Transferencia bancaria', 'Contra entrega'],
     adminPassword: 'miel2026',
+    whatsappGreeting:
+      '🌷✨ ¡Holaaa Miel de Pétalos! Acabo de entrar a su tienda web y me enamoré de sus flores de limpiapipas 💕 ¿Me ayudas con un pedido?',
+    whatsappOrderIntro:
+      '🌸✨ ¡Holaaa Miel de Pétalos! Acabo de armar mi pedido en su web y estoy súper emocionad@ 💕',
+    whatsappOrderOutro:
+      '💐 Quedo atent@ para confirmar el pago y coordinar la entrega. ¡Muchas gracias por crear con tanto amor! ✨🌷',
+    orderSuccessBadge: '✨ ¡Pedido recibido con mucho cariño! ✨',
+    orderSuccessTitle: '¡Gracias por elegir flores eternas, {nombre}! 🌷💕',
+    orderSuccessMessage:
+      'Tu pedido ya está listo para enviarse a nuestro WhatsApp. Te responderemos súper rápido para confirmar los colores, coordinar la entrega y empezar a moldear cada pétalo a mano especialmente para ti. ✨',
   },
   categories: [
     { id: 'all', label: 'Todo el catálogo' },

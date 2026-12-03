@@ -9,8 +9,8 @@ import {
   Copy,
   Check,
   Truck,
-  Store,
   Sparkles,
+  Heart,
 } from 'lucide-react';
 import {
   formatPrice,
@@ -46,7 +46,7 @@ export default function CartDrawer({
   );
 
   const shippingCost = useMemo(() => {
-    if (cart.length === 0 || deliveryType === 'Recojo en tienda') return 0;
+    if (cart.length === 0 || deliveryType === 'Coordinar entrega por WhatsApp') return 0;
     if (
       settings.freeDeliveryThreshold > 0 &&
       subtotal >= settings.freeDeliveryThreshold
@@ -63,7 +63,10 @@ export default function CartDrawer({
       id: lastOrder?.id || 'MDP-' + String(Math.floor(1000 + Math.random() * 9000)),
       customerName: customerName.trim() || 'Cliente',
       deliveryType,
-      address: deliveryType === 'Envío a domicilio' ? address.trim() : 'Recojo en tienda',
+      address:
+        deliveryType === 'Envío a domicilio'
+          ? address.trim()
+          : 'A coordinar por WhatsApp',
       deliveryDate: deliveryDate.trim(),
       paymentMethod,
       note: note.trim(),
@@ -105,7 +108,10 @@ export default function CartDrawer({
       createdAt: new Date().toISOString(),
       customerName: customerName.trim(),
       deliveryType,
-      address: deliveryType === 'Envío a domicilio' ? address.trim() : 'Recojo en tienda',
+      address:
+        deliveryType === 'Envío a domicilio'
+          ? address.trim()
+          : 'A coordinar por WhatsApp',
       deliveryDate: deliveryDate.trim() || 'A coordinar',
       paymentMethod,
       note: note.trim(),
@@ -144,6 +150,16 @@ export default function CartDrawer({
     }
   };
 
+  const firstName = (lastOrder?.customerName || 'amig@').split(' ')[0];
+  const successBadge =
+    settings.orderSuccessBadge || '✨ ¡Pedido recibido con mucho cariño! ✨';
+  const successTitle = (
+    settings.orderSuccessTitle || '¡Gracias por elegir flores eternas, {nombre}! 🌷💕'
+  ).replace(/\{nombre\}/gi, firstName);
+  const successMessage =
+    settings.orderSuccessMessage ||
+    'Tu pedido ya está listo para enviarse a nuestro WhatsApp. Te responderemos súper rápido para confirmar los colores, coordinar la entrega y empezar a moldear cada pétalo a mano especialmente para ti. ✨';
+
   return (
     <div
       className="fixed inset-0 z-50 bg-[#2E1E16]/55 backdrop-blur-sm flex justify-end"
@@ -167,7 +183,7 @@ export default function CartDrawer({
                 Tu Carrito Floral
               </h2>
               <span className="text-xs text-[#8D6E5D]">
-                Pedido rápido directo a nuestro WhatsApp
+                Pedidos 100% personalizados por WhatsApp
               </span>
             </div>
           </div>
@@ -185,49 +201,104 @@ export default function CartDrawer({
 
         {/* Body */}
         <div className="flex-1 overflow-y-auto p-6 space-y-6">
-          {/* Post-order success view */}
+          {/* Warm, joyful, boutique post-order celebration screen */}
           {lastOrder ? (
-            <div className="rounded-3xl bg-[#F2FBF4] border border-[#CBEAD2] p-6 text-center space-y-4">
-              <div className="w-14 h-14 mx-auto rounded-full bg-[#25D366] text-white flex items-center justify-center shadow-lg">
-                <Check className="w-7 h-7" />
+            <div className="relative rounded-[2rem] bg-gradient-to-b from-[#FFF4F5] via-[#FFF9F3] to-[#FDF0E4] border border-[#F2D5D8] p-6 text-center space-y-5 shadow-lg overflow-hidden">
+              {/* Soft decorative petals / sparkles */}
+              <div className="pointer-events-none select-none absolute top-4 left-5 text-lg opacity-75 animate-bounce">
+                🌸
               </div>
-              <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-[#1D7A41]">
-                  Pedido #{lastOrder.id} registrado
+              <div className="pointer-events-none select-none absolute top-5 right-6 text-lg opacity-75 animate-pulse">
+                ✨
+              </div>
+              <div className="pointer-events-none select-none absolute bottom-24 left-4 text-base opacity-60">
+                🌷
+              </div>
+              <div className="pointer-events-none select-none absolute bottom-28 right-5 text-base opacity-60">
+                💕
+              </div>
+
+              {/* Logo Medallion with heart badge */}
+              <div className="relative w-22 h-22 mx-auto">
+                <div className="w-22 h-22 rounded-full overflow-hidden ring-4 ring-white shadow-md bg-[#FDF3E7]">
+                  <img
+                    src="/images/logo-hd.png"
+                    alt={settings.storeName}
+                    className="w-full h-full object-cover scale-105"
+                  />
+                </div>
+                <span className="absolute -bottom-1 -right-1 w-8 h-8 rounded-full bg-gradient-to-tr from-[#E5989B] to-[#F3B8BC] text-white flex items-center justify-center shadow-md ring-2 ring-white">
+                  <Heart className="w-4 h-4 fill-white" />
                 </span>
-                <h3 className="font-serif-display text-3xl font-bold text-[#4E3427] mt-1">
-                  ¡Listo para enviar en WhatsApp!
+              </div>
+
+              {/* Personalized Heading & Message */}
+              <div className="space-y-2 relative z-10">
+                <span className="inline-block px-3.5 py-1 rounded-full bg-white/90 border border-[#F2D3D6] text-[11px] font-bold tracking-wide text-[#B4656B] shadow-xs">
+                  {successBadge}
+                </span>
+                <h3 className="font-serif-display text-3xl font-bold text-[#4E3427] leading-tight">
+                  {successTitle}
                 </h3>
-                <p className="text-sm text-[#6D4F3E] mt-2">
-                  Se abrió una ventana con tu pedido detallado. Si no se abrió automáticamente, pulsa el botón verde de abajo.
+                <p className="text-sm text-[#6D4F3E] leading-relaxed">
+                  {successMessage}
                 </p>
               </div>
 
-              <div className="flex flex-col gap-2.5 pt-2">
+              {/* Cute Mini Floral Receipt Card */}
+              <div className="bg-white/90 rounded-2xl border border-[#EFE0D2] p-4 text-left space-y-2 shadow-xs">
+                <div className="flex items-center justify-between border-b border-dashed border-[#E8D5C5] pb-2">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#C48B82]">
+                    Ticket Floral #{lastOrder.id}
+                  </span>
+                  <span className="text-xs font-bold text-[#5C3D2E]">
+                    {formatPrice(lastOrder.total, settings.currencySymbol)}
+                  </span>
+                </div>
+                <div className="space-y-1">
+                  {lastOrder.items?.map((item, i) => (
+                    <p key={i} className="text-xs text-[#5C3D2E] font-medium">
+                      🌷 {item.quantity}x {item.name}
+                    </p>
+                  ))}
+                </div>
+                {lastOrder.note && (
+                  <p className="text-[11px] italic text-[#8C6239] bg-[#FFF8F0] rounded-lg px-2.5 py-1.5">
+                    💌 “{lastOrder.note}”
+                  </p>
+                )}
+              </div>
+
+              {/* Primary WhatsApp & Copy Buttons */}
+              <div className="flex flex-col gap-2.5 pt-1 relative z-10">
                 <a
                   href={lastOrder.waUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-5 rounded-full bg-[#25D366] hover:bg-[#1EB858] text-white font-semibold text-sm shadow-sm"
+                  className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-5 rounded-full bg-gradient-to-r from-[#25D366] to-[#1EB858] hover:brightness-105 text-white font-bold text-sm shadow-md shadow-[#25D366]/25 transition"
                 >
                   <MessageCircle className="w-4 h-4" />
-                  Abrir WhatsApp nuevamente
+                  Enviar mi pedido en WhatsApp
                 </a>
                 <button
                   onClick={handleCopyMessage}
-                  className="w-full inline-flex items-center justify-center gap-2 py-3 px-5 rounded-full bg-white border border-[#D8E8DC] text-[#4E3427] font-semibold text-sm cursor-pointer"
+                  className="w-full inline-flex items-center justify-center gap-2 py-3 px-5 rounded-full bg-white hover:bg-[#FFF5F5] border border-[#ECCED1] text-[#5C3D2E] font-semibold text-xs sm:text-sm cursor-pointer transition"
                 >
-                  {copied ? <Check className="w-4 h-4 text-[#1D7A41]" /> : <Copy className="w-4 h-4" />}
-                  {copied ? 'Mensaje copiado' : 'Copiar resumen del pedido'}
+                  {copied ? (
+                    <Check className="w-4 h-4 text-[#1D7A41]" />
+                  ) : (
+                    <Copy className="w-4 h-4 text-[#C48B82]" />
+                  )}
+                  {copied ? '¡Mensaje copiado con éxito!' : 'Copiar mi resumen por si acaso'}
                 </button>
                 <button
                   onClick={() => {
                     setLastOrder(null);
                     onClose();
                   }}
-                  className="text-xs font-semibold text-[#8C6239] underline pt-2 cursor-pointer"
+                  className="text-xs font-semibold text-[#8C6239] hover:text-[#4E3427] underline pt-1 cursor-pointer"
                 >
-                  Seguir explorando la tienda
+                  Seguir descubriendo más flores ✨
                 </button>
               </div>
             </div>
@@ -328,8 +399,12 @@ export default function CartDrawer({
                 </div>
               )}
 
-              {/* Checkout Form */}
-              <form id="wa-checkout-form" onSubmit={handleCheckoutWhatsApp} className="space-y-4 pt-2 border-t border-[#EFE2D5]">
+              {/* Checkout Form — 100% online / WhatsApp */}
+              <form
+                id="wa-checkout-form"
+                onSubmit={handleCheckoutWhatsApp}
+                className="space-y-4 pt-2 border-t border-[#EFE2D5]"
+              >
                 <h3 className="font-serif-display text-2xl font-bold text-[#4E3427]">
                   Datos para tu pedido por WhatsApp
                 </h3>
@@ -348,26 +423,30 @@ export default function CartDrawer({
                   />
                 </div>
 
-                {/* Delivery toggle */}
+                {/* Delivery toggle (no physical store) */}
                 <div className="grid grid-cols-2 gap-2">
                   {[
-                    { label: 'Envío a domicilio', icon: Truck },
-                    { label: 'Recojo en tienda', icon: Store },
-                  ].map(({ label, icon: Icon }) => {
+                    { label: 'Envío a domicilio', short: 'Envío a domicilio', icon: Truck },
+                    {
+                      label: 'Coordinar entrega por WhatsApp',
+                      short: 'Coordinar por WhatsApp',
+                      icon: MessageCircle,
+                    },
+                  ].map(({ label, short, icon: Icon }) => {
                     const active = deliveryType === label;
                     return (
                       <button
                         type="button"
                         key={label}
                         onClick={() => setDeliveryType(label)}
-                        className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border text-xs font-semibold transition cursor-pointer ${
+                        className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl border text-xs font-semibold transition cursor-pointer ${
                           active
                             ? 'bg-[#5C3D2E] text-white border-[#5C3D2E]'
                             : 'bg-white text-[#6E4F3D] border-[#E5D3C2]'
                         }`}
                       >
-                        <Icon className="w-3.5 h-3.5" />
-                        {label}
+                        <Icon className="w-3.5 h-3.5 shrink-0" />
+                        <span>{short}</span>
                       </button>
                     );
                   })}
@@ -382,7 +461,7 @@ export default function CartDrawer({
                       type="text"
                       value={address}
                       onChange={(e) => setAddress(e.target.value)}
-                      placeholder="Ej: Av. Primavera 320, Surco"
+                      placeholder="Ej: Av. Primavera 320, referencia..."
                       className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5D3C2] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#E5989B]"
                     />
                   </div>
@@ -410,7 +489,7 @@ export default function CartDrawer({
                       onChange={(e) => setPaymentMethod(e.target.value)}
                       className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5D3C2] bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#E5989B]"
                     >
-                      {(settings.paymentMethods || ['Yape / Plin', 'Transferencia', 'Efectivo']).map(
+                      {(settings.paymentMethods || ['Yape / Plin', 'Transferencia', 'Contra entrega']).map(
                         (pm) => (
                           <option key={pm} value={pm}>
                             {pm}
@@ -455,9 +534,11 @@ export default function CartDrawer({
               <div className="flex justify-between text-[#7A5B4B]">
                 <span>Envío</span>
                 <span>
-                  {shippingCost > 0
-                    ? formatPrice(shippingCost, settings.currencySymbol)
-                    : 'Gratis'}
+                  {deliveryType === 'Coordinar entrega por WhatsApp'
+                    ? 'A coordinar'
+                    : shippingCost > 0
+                      ? formatPrice(shippingCost, settings.currencySymbol)
+                      : 'Gratis'}
                 </span>
               </div>
               <div className="flex justify-between text-lg font-bold text-[#4E3427] pt-1 border-t border-[#EBDAD0]">

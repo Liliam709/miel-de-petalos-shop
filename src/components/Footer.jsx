@@ -1,12 +1,12 @@
 import React from 'react';
 import { MessageCircle, Instagram, Clock, MapPin, Heart } from 'lucide-react';
-import { buildWhatsAppUrl } from '../utils/whatsapp';
+import { buildWhatsAppUrl, buildGeneralWhatsAppMessage } from '../utils/whatsapp';
 
 export default function Footer({ settings }) {
   const waUrl = buildWhatsAppUrl(
     settings.whatsappCountryCode,
     settings.whatsappNumber,
-    `🌸 ¡Hola ${settings.storeName}! Quisiera hacer una consulta sobre sus flores eternas de limpiapipas ✨`
+    buildGeneralWhatsAppMessage(settings)
   );
 
   return (

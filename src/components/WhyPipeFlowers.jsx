@@ -15,7 +15,7 @@ export default function WhyPipeFlowers() {
       bg: 'bg-[#E9F0E1]',
       color: 'text-[#6B7F4E]',
       title: 'Textura aterciopelada',
-      text: 'Usamos chenille suave y esponjoso de alta densidad que invita a tocarlas. Además son 100% hipoalergénicas y seguras para mascotas.',
+      text: 'Usamos limpiapipas suaves y esponjosos de alta densidad que invitan a tocarlos, con un acabado delicado y lleno de ternura.',
     },
     {
       icon: Sun,
@@ -39,7 +39,7 @@ export default function WhyPipeFlowers() {
     '🎓 Graduaciones',
     '💻 Decoración de escritorio',
     '💝 Detalles espontáneos',
-    '🌸 Regalos hipoalergénicos',
+    '🌷 Sorpresas con amor',
   ];
 
   return (
