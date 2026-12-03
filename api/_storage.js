@@ -2,14 +2,45 @@
 const STORE_KEY = 'miel_de_petalos:store_v1';
 
 export function getRedisConfig() {
-  const url =
+  // 1. Check standard env variable names first
+  let url =
     process.env.KV_REST_API_URL ||
     process.env.UPSTASH_REDIS_REST_URL ||
+    process.env.STORAGE_REST_API_URL ||
+    process.env.STORAGE_KV_REST_API_URL ||
     '';
-  const token =
+  let token =
     process.env.KV_REST_API_TOKEN ||
     process.env.UPSTASH_REDIS_REST_TOKEN ||
+    process.env.STORAGE_REST_API_TOKEN ||
+    process.env.STORAGE_KV_REST_API_TOKEN ||
     '';
+
+  // 2. Auto-detect any custom Vercel prefix (e.g. CUSTOM_KV_REST_API_URL / CUSTOM_REST_API_URL)
+  if (!url || !token) {
+    for (const [key, val] of Object.entries(process.env)) {
+      if (!val) continue;
+      if (key.endsWith('_REST_API_URL')) {
+        const prefix = key.slice(0, -'_REST_API_URL'.length);
+        const matchingToken = process.env[`${prefix}_REST_API_TOKEN`];
+        if (matchingToken) {
+          url = val;
+          token = matchingToken;
+          break;
+        }
+      }
+      if (key.endsWith('_REST_URL')) {
+        const prefix = key.slice(0, -'_REST_URL'.length);
+        const matchingToken = process.env[`${prefix}_REST_TOKEN`];
+        if (matchingToken) {
+          url = val;
+          token = matchingToken;
+          break;
+        }
+      }
+    }
+  }
+
   return { url, token, configured: Boolean(url && token) };
 }
 
